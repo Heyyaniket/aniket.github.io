@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aniket Tekam — Spatial Portfolio</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Inter Font (fallback alongside SF Pro Display) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* =========================================================
+           1. BASE & APPLE VISIONOS DESIGN TOKENS
+           ========================================================= */
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.16);
+            --glass-bg-hover: rgba(255, 255, 255, 0.26);
+            --glass-border: rgba(255, 255, 255, 0.34);
+            --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+            --glass-dark-bg: rgba(24, 24, 28, 0.56);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+            background-color: #161311;
+            color: #ffffff;
+            user-select: none;
+        }
+
+        /* visionOS Frosted Glass Utilities */
+        .vision-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(28px) saturate(165%);
+            -webkit-backdrop-filter: blur(28px) saturate(165%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .vision-glass-dark {
+            background: var(--glass-dark-bg);
+            backdrop-filter: blur(28px) saturate(150%);
+            -webkit-backdrop-filter: blur(28px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .vision-btn {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            transition: background 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .vision-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+            border-color: rgba(255, 255, 255, 0.45);
+            transform: scale(1.05);
+        }
+
+        .vision-btn:active {
+            transform: scale(0.95);
+        }
+
+        .vision-btn.is-active {
+            background: rgba(255, 255, 255, 0.88);
+            color: #1c1c1e;
+            border-color: rgba(255, 255, 255, 0.95);
+        }
+
+        /* =========================================================
+           2. CENTERED MUTED VIDEO PRELOADER CURTAIN (2.8s)
+           ========================================================= */
+        #intro-curtain {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background-color: #000000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+
+        #intro-curtain.is-dismissed {
+            opacity: 0;
+            transform: scale(1.06);
+            pointer-events: none;
+        }
+
+        #intro-video {
+            max-width: min(82vw, 440px);
+            max-height: 72vh;
+            width: auto;
+            height: auto;
+            margin: 0 auto;
+            object-fit: contain;
+            border-radius: 16px;
+            background: #000000;
+        }
+
+        #intro-video.hidden {
+            display: none !important;
+        }
+
+        /* Bottom 2px white progress bar */
+        #intro-progress-track {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+        }
+
+        #intro-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        #intro-progress-fill.running {
+            animation: introProgressAnim 2.8s linear forwards;
+        }
+
+        @keyframes introProgressAnim {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        /* =========================================================
+           3. ARCHITECTURAL MUSEUM GALLERY BACKDROP + PARALLAX
+           ========================================================= */
+        #gallery-backdrop {
+            position: fixed;
+            inset: -4%;
+            width: 108%;
+            height: 108%;
+            z-index: 0;
+            transition: transform 0.25s ease-out;
+            will-change: transform;
+            pointer-events: none;
+        }
+
+        #gallery-backdrop svg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(4px) brightness(0.92) saturate(0.95);
+        }
+
+        #gallery-vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background: radial-gradient(circle at 50% 45%, rgba(255, 245, 235, 0.04) 0%, rgba(20, 16, 13, 0.45) 100%);
+            pointer-events: none;
+            transition: background 0.45s ease;
+        }
+
+        /* Room dim / spotlight mode toggled by left toolbar */
+        body.room-dimmed #gallery-vignette {
+            background: radial-gradient(circle at 50% 48%, rgba(12, 10, 9, 0.35) 0%, rgba(6, 5, 5, 0.82) 100%);
+        }
+
+        /* =========================================================
+           4. SPATIAL STAGE & 3D FANNED GLASS CAROUSEL
+           ========================================================= */
+        #spatial-stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: clamp(14px, 2.5vh, 28px) clamp(12px, 3vw, 32px) clamp(12px, 2vh, 22px);
+            opacity: 0;
+            transform: scale(0.96);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body.stage-ready #spatial-stage {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .carousel-viewport {
+            position: relative;
+            width: 100%;
+            max-width: 1100px;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1400px;
+        }
+
+        .carousel-track {
+            position: relative;
+            width: clamp(290px, 44vw, 455px);
+            height: clamp(340px, 58vh, 510px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .project-card {
+            position: absolute;
+            inset: 0;
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.36);
+            box-shadow: 0 28px 65px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+            transition:
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.55s ease,
+                filter 0.55s ease,
+                box-shadow 0.55s ease;
+            will-change: transform, opacity;
+            cursor: pointer;
+            background: #1c1a18;
+        }
+
+        .project-card.is-center {
+            cursor: default;
+            box-shadow: 0 34px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+        }
+
+        /* Card artwork container */
+        .card-artwork {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .card-artwork canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Card top controls (only visible on center card) */
+        .card-top-controls {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 5;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .project-card.is-center .card-top-controls {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Bottom ~34% dark frosted overlay (only crisp on center card) */
+        .card-glass-footer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            min-height: 33%;
+            padding: 16px 20px 18px;
+            background: linear-gradient(180deg, rgba(26, 26, 30, 0.52) 0%, rgba(20, 20, 24, 0.78) 100%);
+            backdrop-filter: blur(24px) saturate(150%);
+            -webkit-backdrop-filter: blur(24px) saturate(150%);
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 4;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .project-card.is-center .card-glass-footer {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* =========================================================
+           4B. AUDIO EQUALIZER & VOLUME CONTROLS
+           ========================================================= */
+        @keyframes eqBounce {
+            0%, 100% { transform: scaleY(0.28); }
+            50% { transform: scaleY(1); }
+        }
+
+        .eq-bar {
+            width: 2.5px;
+            height: 100%;
+            border-radius: 99px;
+            background: #ffffff;
+            transform-origin: bottom;
+            animation: eqBounce 0.85s ease-in-out infinite;
+        }
+
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; animation-duration: 0.68s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.4s; animation-duration: 0.95s; }
+
+        .eq-paused .eq-bar {
+            animation-play-state: paused;
+            transform: scaleY(0.3);
+        }
+
+        /* Subtle custom scrollbar inside frosted modals */
+        .vision-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .vision-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .vision-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+        }
+
+        /* =========================================================
+           5. MODALS & TOAST
+           ========================================================= */
+        .vision-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(12, 10, 9, 0.52);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .vision-modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .vision-modal-card {
+            transform: scale(0.94) translateY(14px);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .vision-modal-backdrop.open .vision-modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        #toast-pill {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #toast-pill.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================
+         1. CENTERED MUTED VIDEO PRELOADER CURTAIN (2.8s, NO AUDIO)
+         ========================================================= -->
+    <div id="intro-curtain" role="dialog" aria-label="Intro Video">
+        <!-- Original Cat Video ONLY (strictly muted, dead-center, loads ./video_1.mp4 or IndexedDB permanently) -->
+        <video
+            id="intro-video"
+            autoplay
+            muted
+            playsinline
+            preload="auto"
+            class="hidden"
+        ></video>
+
+        <!-- Clean Centered Prompt (only shown in preview if ./video_1.mp4 isn't hosted or saved yet) -->
+        <div
+            id="video-fallback-wrap"
+            class="hidden vision-glass-dark rounded-[28px] p-6 sm:p-7 max-w-sm w-full flex-col items-center justify-center text-center gap-4"
+        >
+            <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white/90">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+            </div>
+            <div class="space-y-1.5">
+                <h2 class="text-sm sm:text-base font-semibold text-white">Load Your Original Cat Video</h2>
+                <p class="text-xs text-white/65 leading-relaxed">
+                    Pick your cat <span class="text-white/90 font-medium">.mp4</span> once—it saves permanently in this preview. On GitHub Pages, just name it <span class="text-white/90 font-mono">video_1.mp4</span> next to <span class="text-white/90 font-mono">index.html</span>.
+                </p>
+            </div>
+            <button
+                id="load-cat-btn"
+                type="button"
+                class="w-full py-2.5 px-4 rounded-full bg-white text-stone-900 font-semibold text-xs hover:bg-white/90 transition-colors cursor-pointer"
+            >
+                Select Original Cat Video (.mp4)
+            </button>
+            <button
+                id="continue-no-video-btn"
+                type="button"
+                class="text-[11px] text-white/55 hover:text-white transition-colors cursor-pointer"
+            >
+                Skip to Gallery →
+            </button>
+        </div>
+
+        <input type="file" id="local-cat-input" accept="video/*" class="hidden" />
+
+        <!-- Subtle Top-Right Frosted Skip Pill -->
+        <button
+            id="skip-intro-btn"
+            type="button"
+            class="absolute top-5 right-5 px-3.5 py-1.5 rounded-full text-xs font-medium text-white/75 hover:text-white bg-white/12 hover:bg-white/22 border border-white/20 backdrop-blur-md transition-all cursor-pointer"
+        >
+            Skip
+        </button>
+
+        <!-- Thin 2px White Progress Bar -->
+        <div id="intro-progress-track">
+            <div id="intro-progress-fill"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         2. WARM ARCHITECTURAL ART GALLERY BACKDROP
+         ========================================================= -->
+    <div id="gallery-backdrop" aria-hidden="true">
+        <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="wallCenter" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#8B7E74" />
+                    <stop offset="55%" stop-color="#766A61" />
+                    <stop offset="100%" stop-color="#5B5149" />
+                </linearGradient>
+                <linearGradient id="wallSideLeft" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#5D534B" />
+                    <stop offset="100%" stop-color="#8D8075" />
+                </linearGradient>
+                <linearGradient id="wallSideRight" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#8B7E73" />
+                    <stop offset="100%" stop-color="#574E46" />
+                </linearGradient>
+                <linearGradient id="ceilingGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#B9ABA0" />
+                    <stop offset="100%" stop-color="#6F635A" />
+                </linearGradient>
+                <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#6A5645" />
+                    <stop offset="40%" stop-color="#7B6450" />
+                    <stop offset="100%" stop-color="#4A3B2F" />
+                </linearGradient>
+                <radialGradient id="skylightGlow" cx="50%" cy="10%" r="55%">
+                    <stop offset="0%" stop-color="#FFF5E8" stop-opacity="0.45" />
+                    <stop offset="100%" stop-color="#FFF5E8" stop-opacity="0" />
+                </radialGradient>
+            </defs>
+
+            <!-- Base Ceiling -->
+            <rect width="1600" height="240" fill="url(#ceilingGrad)" />
+            <!-- Skylight Architectural Beams -->
+            <polygon points="0,0 440,220 350,220 0,30" fill="#4C423B" opacity="0.55" />
+            <polygon points="1600,0 1160,220 1250,220 1600,30" fill="#4C423B" opacity="0.55" />
+            <polygon points="520,0 630,190 580,190 450,0" fill="#5A4F47" opacity="0.5" />
+            <polygon points="1080,0 970,190 1020,190 1150,0" fill="#5A4F47" opacity="0.5" />
+            <rect x="0" y="0" width="1600" height="450" fill="url(#skylightGlow)" />
+
+            <!-- Back Hallway Wall -->
+            <rect x="380" y="180" width="840" height="530" fill="#534942" />
+            <rect x="480" y="210" width="640" height="490" fill="#685D55" />
+
+            <!-- Left & Right Gallery Partition Walls -->
+            <polygon points="0,120 420,195 420,730 0,765" fill="url(#wallSideLeft)" />
+            <polygon points="1600,120 1180,195 1180,730 1600,765" fill="url(#wallSideRight)" />
+
+            <!-- Subtle Wooden Parquet Floor -->
+            <polygon points="0,765 420,730 1180,730 1600,765 1600,1000 0,1000" fill="url(#floorGrad)" />
+            <g stroke="#3E3024" stroke-opacity="0.28" stroke-width="2">
+                <line x1="420" y1="730" x2="120" y2="1000" />
+                <line x1="560" y1="730" x2="380" y2="1000" />
+                <line x1="700" y1="730" x2="640" y2="1000" />
+                <line x1="800" y1="730" x2="800" y2="1000" />
+                <line x1="900" y1="730" x2="960" y2="1000" />
+                <line x1="1040" y1="730" x2="1220" y2="1000" />
+                <line x1="1180" y1="730" x2="1480" y2="1000" />
+                <line x1="220" y1="810" x2="1380" y2="810" />
+                <line x1="80" y1="895" x2="1520" y2="895" />
+            </g>
+
+            <!-- Blurred Framed Wall Art (Left Wall) -->
+            <g opacity="0.72">
+                <rect x="95" y="385" width="125" height="160" rx="4" fill="#322A24" />
+                <rect x="108" y="398" width="99" height="134" fill="#9E8B76" />
+                <rect x="122" y="420" width="70" height="90" fill="#5D5146" />
+            </g>
+
+            <!-- Blurred Framed Wall Art (Right Wall) -->
+            <g opacity="0.72">
+                <rect x="1375" y="405" width="115" height="115" rx="4" fill="#2A231E" />
+                <rect x="1387" y="417" width="91" height="91" fill="#8C7E6E" />
+                <circle cx="1432" cy="462" r="24" fill="#4E4239" />
+            </g>
+        </svg>
+    </div>
+    <div id="gallery-vignette" aria-hidden="true"></div>
+
+    <!-- Subtle Floating Toast Notification -->
+    <div id="toast-pill" class="vision-glass-dark px-4 py-2 rounded-full text-xs font-medium text-white/95 flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span id="toast-message">Copied to clipboard</span>
+    </div>
+
+    <!-- =========================================================
+         3. MAIN SPATIAL GALLERY STAGE (CLEAN TOP, NO NAVBAR)
+         ========================================================= -->
+    <main id="spatial-stage">
+
+        <!-- CENTER 3D FANNED CAROUSEL + LEFT FLOATING VERTICAL TOOLBAR -->
+        <section class="carousel-viewport" aria-label="Portfolio Projects">
+            <!-- Left Floating Vertical Glass Toolbar Pill (5 Buttons) -->
+            <aside class="vision-glass flex flex-col items-center gap-2 sm:gap-2.5 p-1.5 sm:p-2 rounded-full absolute left-2 lg:left-6 z-30">
+                <!-- 1. Spotlight / Dim Room Toggle -->
+                <button id="tool-spotlight" type="button" title="Toggle Room Dim / Spotlight" class="vision-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white/90">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                    </svg>
+                </button>
+
+                <!-- 2. User / Resume Modal -->
+                <button id="tool-resume" type="button" title="View Resume — Aniket Tekam" class="vision-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white/90">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                    </svg>
+                </button>
+
+                <!-- 3. LinkedIn Profile Link -->
+                <a
+                    id="tool-linkedin"
+                    href="https://www.linkedin.com/in/anikettekam/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="LinkedIn — Aniket Tekam"
+                    class="vision-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white/90"
+                >
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                    </svg>
+                </a>
+
+                <!-- 4. All Projects Systematic Directory (File / Folder Icon) -->
+                <button id="tool-projects-file" type="button" title="All Projects Directory" class="vision-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white/90">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
+                    </svg>
+                </button>
+
+                <!-- 5. Replay Cat Intro (Refresh) -->
+                <button id="tool-replay" type="button" title="Replay Cat Intro" class="vision-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white/90">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                </button>
+            </aside>
+
+            <!-- 3D Fanned Cards Container (populated dynamically from PROJECTS array) -->
+            <div id="carousel-track" class="carousel-track"></div>
+        </section>
+
+        <!-- BOTTOM FLOATING DEDICATED LOCAL AUDIO PLAYER PILL + PAGINATION DOTS -->
+        <footer class="w-full flex flex-col items-center gap-2.5 z-40 relative">
+            <input type="file" id="local-mp3-input" accept="audio/*" class="hidden" />
+
+            <!-- Main visionOS Frosted-Glass Audio Player Pill (Uploaded Track Only) -->
+            <div id="audio-dock" class="vision-glass rounded-full px-2.5 sm:px-3.5 py-2 flex items-center gap-2.5 sm:gap-3 w-full max-w-[500px]">
+                <!-- Restart Track Button -->
+                <button id="audio-restart-btn" type="button" title="Restart Track" class="vision-btn w-8 h-8 rounded-full flex items-center justify-center text-white/90 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+
+                <!-- Vinyl / Waveform Cover + Equalizer Overlay -->
+                <button id="audio-art-btn" type="button" title="Play / Pause" class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl overflow-hidden border border-white/35 shrink-0 bg-gradient-to-br from-amber-500/80 via-rose-600/80 to-stone-900 group cursor-pointer shadow-md flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white/90 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
+                    </svg>
+                    <!-- Equalizer Overlay when Playing -->
+                    <div id="audio-art-eq" class="eq-paused absolute inset-0 bg-black/45 flex items-center justify-center gap-[3px] p-3 opacity-0 transition-opacity duration-200">
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                    </div>
+                </button>
+
+                <!-- Center Track Info & Interactive Scrubbable Progress Bar -->
+                <div class="flex-1 min-w-0 flex flex-col justify-center">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <p id="audio-track-title" class="text-xs sm:text-[13px] font-semibold text-white leading-tight truncate">RADE RAPATE (Instrumental)</p>
+                        <span class="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded-full bg-white/18 border border-white/25 text-[9px] font-semibold text-white/90 shrink-0">
+                            LOOP
+                        </span>
+                    </div>
+
+                    <p id="audio-track-subtitle" class="text-[11px] text-white/70 leading-tight truncate mt-0.5">Tap Song to upload your .mp3 once</p>
+
+                    <div class="flex items-center gap-2 mt-1.5">
+                        <div id="audio-progress-bar" class="relative flex-1 h-1.5 rounded-full bg-white/20 cursor-pointer overflow-hidden" title="Click to seek">
+                            <div id="audio-progress-fill" class="h-full w-0 bg-white rounded-full transition-[width] duration-150"></div>
+                        </div>
+                        <span id="audio-time-display" class="text-[9.5px] text-white/65 tabular-nums shrink-0">0:00 / 0:00</span>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Play/Pause, Mute, Upload Song -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="audio-play-btn" type="button" title="Play / Pause" class="vision-btn w-9 h-9 rounded-full flex items-center justify-center text-white bg-white/22">
+                        <svg id="audio-icon-play" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                            <polygon points="6,4 20,12 6,20" />
+                        </svg>
+                        <svg id="audio-icon-pause" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <rect x="6" y="4" width="4" height="16" rx="1" />
+                            <rect x="14" y="4" width="4" height="16" rx="1" />
+                        </svg>
+                    </button>
+
+                    <button id="audio-mute-btn" type="button" title="Mute / Unmute" class="vision-btn w-8 h-8 rounded-full flex items-center justify-center text-white/85">
+                        <svg id="audio-vol-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                        </svg>
+                        <svg id="audio-vol-off" class="hidden w-4 h-4 text-rose-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
+                        </svg>
+                    </button>
+
+                    <button id="audio-upload-btn" type="button" title="Upload Your Song (.mp3 / .wav / .m4a)" class="vision-btn h-8 px-2.5 rounded-full flex items-center justify-center gap-1 text-[10.5px] font-semibold tracking-tight text-white/95">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                        </svg>
+                        <span>Song</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Clickable Carousel Project Pagination Dots -->
+            <div id="carousel-dots" class="flex items-center justify-center gap-2 pt-0.5" aria-label="Project Slides"></div>
+        </footer>
+    </main>
+
+    <!-- =========================================================
+         4. EXPANDED PROJECT MODAL (CASE STUDY VIEW)
+         ========================================================= -->
+    <div id="expand-modal" class="vision-modal-backdrop" role="dialog" aria-modal="true" aria-label="Project Details">
+        <div class="vision-modal-card vision-glass-dark rounded-[30px] max-w-2xl w-full overflow-hidden flex flex-col max-h-[88vh]">
+            <!-- Full-bleed artwork header -->
+            <div class="relative h-52 sm:h-60 w-full shrink-0">
+                <canvas id="expand-modal-canvas" class="w-full h-full block"></canvas>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25"></div>
+                <button id="close-expand-modal" type="button" class="vision-btn absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-white">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+                <div class="absolute bottom-4 left-6 right-6 flex items-end justify-between gap-4">
+                    <div>
+                        <span id="expand-date" class="text-xs font-medium text-white/75 uppercase tracking-wider">Aug 2026 – Dec 2026</span>
+                        <h2 id="expand-title" class="text-2xl sm:text-3xl font-semibold text-white tracking-tight mt-0.5">Project Title</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Case study body -->
+            <div class="p-6 sm:p-7 overflow-y-auto vision-scroll space-y-5">
+                <p id="expand-quote" class="text-base sm:text-lg text-white/95 font-medium leading-relaxed"></p>
+                <ul id="expand-highlights" class="space-y-2 text-sm text-white/75 leading-relaxed list-disc pl-5"></ul>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
+                        <p class="text-[11px] uppercase tracking-wider text-white/45 mb-1">Stack & Tools</p>
+                        <p id="expand-stack" class="text-xs sm:text-sm text-white/90 font-medium"></p>
+                    </div>
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
+                        <p class="text-[11px] uppercase tracking-wider text-white/45 mb-1">Role</p>
+                        <p id="expand-role" class="text-xs sm:text-sm text-white/90 font-medium"></p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <a id="expand-linkedin-link" href="https://www.linkedin.com/in/anikettekam/" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full bg-white text-stone-900 font-semibold text-xs sm:text-sm hover:bg-white/90 transition-colors">
+                        Discuss on LinkedIn ↗
+                    </a>
+                    <button id="expand-open-all-btn" type="button" class="vision-btn px-5 py-2.5 rounded-full text-white font-medium text-xs sm:text-sm">
+                        View All Projects
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         4B. RESUME MODAL (ANIKET TEKAM — VISIONOS GLASS SHEET)
+         ========================================================= -->
+    <div id="resume-modal" class="vision-modal-backdrop" role="dialog" aria-modal="true" aria-label="Aniket Tekam Resume">
+        <div class="vision-modal-card vision-glass-dark rounded-[30px] max-w-3xl w-full overflow-hidden flex flex-col max-h-[88vh]">
+            <!-- Header -->
+            <div class="px-6 sm:px-8 py-5 border-b border-white/12 flex items-start justify-between gap-4 shrink-0 bg-white/[0.04]">
+                <div class="flex items-center gap-4 min-w-0">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-300/90 via-orange-400/85 to-rose-500/85 text-stone-950 font-bold text-lg sm:text-xl flex items-center justify-center shrink-0 shadow-lg border border-white/40">
+                        AT
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="text-xl sm:text-2xl font-semibold text-white tracking-tight truncate">Aniket Tekam</h2>
+                        <p class="text-xs sm:text-sm text-white/75 mt-0.5">Aspiring Associate Product Manager (APM) & Project Manager</p>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[11px] text-white/60">
+                            <a href="mailto:aniket.22310263@viit.ac.in" class="hover:text-white transition-colors">aniket.22310263@viit.ac.in</a>
+                            <span>•</span>
+                            <a href="tel:+919561934735" class="hover:text-white transition-colors">+91-9561934735</a>
+                            <span>•</span>
+                            <a href="https://www.linkedin.com/in/anikettekam/" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:text-sky-200 transition-colors">linkedin.com/in/anikettekam ↗</a>
+                        </div>
+                    </div>
+                </div>
+                <button id="close-resume-modal" type="button" class="vision-btn w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Scrollable Resume Body -->
+            <div class="p-6 sm:p-8 overflow-y-auto vision-scroll space-y-6 text-sm">
+                <!-- Summary -->
+                <section class="space-y-2">
+                    <h3 class="text-[11px] uppercase tracking-[0.16em] text-white/50 font-semibold">Summary</h3>
+                    <p class="text-white/85 leading-relaxed">
+                        Aspiring Associate Product Manager (APM) and Project Manager with experience leading cross-functional teams on web applications. Skilled in Agile/Scrum, product lifecycle management, stakeholder collaboration, and UI/UX design, with hands-on exposure to cloud, serverless, and AI technologies.
+                    </p>
+                </section>
+
+                <!-- Education -->
+                <section class="space-y-2">
+                    <h3 class="text-[11px] uppercase tracking-[0.16em] text-white/50 font-semibold">Education</h3>
+                    <div class="rounded-2xl bg-white/[0.06] border border-white/12 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <p class="font-semibold text-white">B.Tech. Computer Engineering (Software Engineering)</p>
+                            <p class="text-xs text-white/65 mt-0.5">VIIT, Pune</p>
+                        </div>
+                        <div class="sm:text-right text-xs text-white/75">
+                            <p class="font-medium text-white/90">Graduation: 2027</p>
+                            <p class="text-white/60">CGPA: 7.99 / 10</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Skills -->
+                <section class="space-y-2.5">
+                    <h3 class="text-[11px] uppercase tracking-[0.16em] text-white/50 font-semibold">Skills</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-3.5">
+                            <p class="text-xs font-semibold text-white/95 mb-1.5">Product Management</p>
+                            <p class="text-xs text-white/65 leading-relaxed">Product Strategy, Product Lifecycle, User Stories, Requirement Gathering, User Research, Stakeholder Management</p>
+                        </div>
+                        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-3.5">
+                            <p class="text-xs font-semibold text-white/95 mb-1.5">Project Management</p>
+                            <p class="text-xs text-white/65 leading-relaxed">Agile & Scrum, Sprint Planning, Task & Resource Allocation, Timeline Tracking, Risk Assessment, Documentation, Reporting</p>
+                        </div>
+                        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-3.5">
+                            <p class="text-xs font-semibold text-white/95 mb-1.5">Tools</p>
+                            <p class="text-xs text-white/65 leading-relaxed">Jira, Microsoft Project, Notion, Google Workspace, Slack, Excel, Power BI, Figma, Adobe XD</p>
+                        </div>
+                        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-3.5">
+                            <p class="text-xs font-semibold text-white/95 mb-1.5">UI/UX Design</p>
+                            <p class="text-xs text-white/65 leading-relaxed">Wireframing, Prototyping, User Flow Mapping, Design Collaboration</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Leadership & Certifications -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <section class="space-y-2">
+                        <h3 class="text-[11px] uppercase tracking-[0.16em] text-white/50 font-semibold">Leadership</h3>
+                        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-4 space-y-1.5">
+                            <p class="font-semibold text-white text-xs sm:text-sm">Design & Creative Head</p>
+                            <p class="text-xs text-white/60">SESA Club, VIIT Pune</p>
+                            <p class="text-xs text-white/75 leading-relaxed pt-1">
+                                Led and mentored 10+ students across the media and creative design team, directing visual output from concept to delivery.
+                            </p>
+                        </div>
+                    </section>
+
+                    <section class="space-y-2">
+                        <h3 class="text-[11px] uppercase tracking-[0.16em] text-white/50 font-semibold">Certifications</h3>
+                        <div class="rounded-2xl bg-white/[0.05] border border-white/10 p-4 space-y-2.5 text-xs text-white/80">
+                            <div>
+                                <p class="font-semibold text-white">IBM Product Manager Professional Certificate</p>
+                                <p class="text-white/60">Coursera • Product strategy, Agile, product lifecycle</p>
+                            </div>
+                            <div class="border-t border-white/10 pt-2">
+                                <p class="font-semibold text-white">UI/UX Design Certification</p>
+                                <p class="text-white/60">GrowthSchool • User research, wireframing, prototyping</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+                    <a
+                        href="./Aniket_Tekam_Resume_Final.pdf"
+                        download
+                        class="px-5 py-2.5 rounded-full bg-white text-stone-900 font-semibold text-xs hover:bg-white/90 transition-colors"
+                    >
+                        Download PDF Resume
+                    </a>
+                    <button id="resume-to-projects-btn" type="button" class="vision-btn px-4 py-2 rounded-full text-xs text-white font-medium">
+                        Browse All 4 Projects →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         4C. ALL PROJECTS SYSTEMATIC DIRECTORY MODAL (FILE ICON)
+         ========================================================= -->
+    <div id="projects-modal" class="vision-modal-backdrop" role="dialog" aria-modal="true" aria-label="All Projects Directory">
+        <div class="vision-modal-card vision-glass-dark rounded-[30px] max-w-4xl w-full overflow-hidden flex flex-col max-h-[88vh]">
+            <!-- Header -->
+            <div class="px-6 sm:px-8 py-5 border-b border-white/12 flex items-center justify-between gap-4 shrink-0 bg-white/[0.04]">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-semibold text-white tracking-tight">All Projects Archive</h2>
+                        <p class="text-xs text-white/60">Systematic index of product, cloud & UI/UX work by Aniket Tekam</p>
+                    </div>
+                </div>
+                <button id="close-projects-modal" type="button" class="vision-btn w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="projects-filter-bar" class="px-6 sm:px-8 py-3 border-b border-white/10 flex items-center gap-2 overflow-x-auto shrink-0">
+                <button type="button" data-filter="All" class="proj-filter-btn vision-btn is-active px-3.5 py-1 rounded-full text-xs font-medium shrink-0">All (4)</button>
+                <button type="button" data-filter="AI & Privacy" class="proj-filter-btn vision-btn px-3.5 py-1 rounded-full text-xs font-medium text-white/85 shrink-0">AI & Privacy</button>
+                <button type="button" data-filter="Cloud & Serverless" class="proj-filter-btn vision-btn px-3.5 py-1 rounded-full text-xs font-medium text-white/85 shrink-0">Cloud & Serverless</button>
+                <button type="button" data-filter="Product & UX" class="proj-filter-btn vision-btn px-3.5 py-1 rounded-full text-xs font-medium text-white/85 shrink-0">Product & UX</button>
+            </div>
+
+            <!-- Systematic Project Grid -->
+            <div id="projects-directory-grid" class="p-6 sm:p-8 overflow-y-auto vision-scroll grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         5. JAVASCRIPT: PROJECTS, LOCAL AUDIO PLAYER, CAROUSEL & INTRO
+         ========================================================= -->
+    <script>
+        /**
+         * =========================================================
+         * ANIKET TEKAM — PORTFOLIO PROJECTS DATA (FROM RESUME)
+         * =========================================================
+         */
+        const PROJECTS = [
+            {
+                id: 'opennotes',
+                number: '01',
+                category: 'AI & Privacy',
+                title: 'OpenNotes',
+                subtitle: 'Offline Meeting Intelligence System',
+                date: 'Aug 2026 – Dec 2026',
+                quote: '"Privacy-first AI product turning multilingual meetings into summaries, decisions, and action items completely offline."',
+                highlights: [
+                    'Led the project, identifying gaps in existing tools and proposing solutions to make it smarter, faster, and easier to use.',
+                    'Co-developed a privacy-first AI product that converts multilingual meetings into structured summaries, decisions, and action items.',
+                    'Targeted confidential, offline meeting documentation with encrypted on-device data storage.',
+                    'Documented the technical and product architecture for a patent application.'
+                ],
+                stack: 'Offline AI, Encrypted On-Device Storage, Multilingual NLP',
+                role: 'Project Lead & Co-Developer',
+                artStyle: 'starry'
+            },
+            {
+                id: 'scoops',
+                number: '02',
+                category: 'Cloud & Serverless',
+                title: 'Scoops!',
+                subtitle: 'Serverless Ordering Bot & Analytics Dashboard',
+                date: 'Feb 2026 – May 2026',
+                quote: '"Event-driven AWS ordering bot and S3 KPI analytics dashboard eliminating manual errors and costly POS hardware."',
+                highlights: [
+                    'Led the project, spotting gaps in manual ordering and shaping a smarter, faster, and more user-friendly customer flow.',
+                    'Built an event-driven ordering system using AWS Lambda, API Gateway, and DynamoDB with menu, cart, billing, and demo payment flow.',
+                    'Addressed core pain points of small food outlets: manual order errors, expensive POS hardware, and poor sales visibility.',
+                    'Delivered a KPI dashboard on Amazon S3 tracking revenue, order volume, menu popularity, and customer spend.'
+                ],
+                stack: 'AWS Lambda, API Gateway, DynamoDB, Amazon S3',
+                role: 'Project Lead & Cloud Builder',
+                artStyle: 'amber'
+            },
+            {
+                id: 'mindlabz',
+                number: '03',
+                category: 'Product & UX',
+                title: 'Mindlabz',
+                subtitle: 'E-Commerce Platform for Women & Kids',
+                date: 'Oct 2025 – May 2026',
+                quote: '"User-centric e-commerce experience built through Agile sprints, Figma design ownership, and scalable React delivery."',
+                highlights: [
+                    'Led a 4-member cross-functional team as Team Lead, assigning work by expertise and managing design decisions and progress.',
+                    'Drove user research and requirements gathering, writing user stories and tracking delivery across Agile sprints.',
+                    'Owned the user experience in Figma, prioritizing accessibility, intuitive navigation, and product discovery.',
+                    'Oversaw technical delivery of a scalable React frontend with Firebase authentication and real-time data.'
+                ],
+                stack: 'Figma, React, Firebase, Agile / Scrum',
+                role: 'Team Lead & Product Designer',
+                artStyle: 'botanical'
+            },
+            {
+                id: 'edubit',
+                number: '04',
+                category: 'Product & UX',
+                title: 'EduBit',
+                subtitle: 'College ERP System',
+                date: 'Jan 2024 – May 2025',
+                quote: '"Near-production web and mobile campus ERP shaped by 30–40 user interviews and real-time teacher location tracking."',
+                highlights: [
+                    'Led a 4-member team as Team Lead, Project Manager, and Designer, delegating work by expertise.',
+                    'Interviewed 30–40 campus users and ran 4 structured sprints, turning requirements into user stories and tracked tasks.',
+                    'Drove product decisions for a web and mobile ERP covering academics, attendance, events, and campus communication.',
+                    'Introduced real-time teacher location tracking to reduce classroom confusion and needless walking across campus.',
+                    'Designed intuitive UI/UX for timetables, academic records, and digital certificates.'
+                ],
+                stack: 'Figma, Agile Sprints, Web & Mobile ERP UI/UX',
+                role: 'Team Lead, Project Manager & Designer',
+                artStyle: 'cerulean'
+            }
+        ];
+
+        /**
+         * =========================================================
+         * INDEXEDDB HELPER FOR PERMANENT CAT VIDEO & UPLOADED SONG
+         * =========================================================
+         */
+        const MediaStore = {
+            dbName: 'AniketPortfolioMediaDB',
+            storeName: 'mediaBlobs',
+
+            open() {
+                return new Promise((resolve, reject) => {
+                    try {
+                        const req = indexedDB.open(this.dbName, 1);
+                        req.onupgradeneeded = () => {
+                            const db = req.result;
+                            if (!db.objectStoreNames.contains(this.storeName)) {
+                                db.createObjectStore(this.storeName);
+                            }
+                        };
+                        req.onsuccess = () => resolve(req.result);
+                        req.onerror = () => reject(req.error);
+                    } catch (err) {
+                        reject(err);
+                    }
+                });
+            },
+
+            async save(key, value) {
+                try {
+                    const db = await this.open();
+                    return new Promise((resolve, reject) => {
+                        const tx = db.transaction(this.storeName, 'readwrite');
+                        tx.objectStore(this.storeName).put(value, key);
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => reject(tx.error);
+                    });
+                } catch (err) {
+                    console.warn('MediaStore save skipped:', err);
+                    return false;
+                }
+            },
+
+            async load(key) {
+                try {
+                    const db = await this.open();
+                    return new Promise((resolve, reject) => {
+                        const tx = db.transaction(this.storeName, 'readonly');
+                        const req = tx.objectStore(this.storeName).get(key);
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => reject(req.error);
+                    });
+                } catch (err) {
+                    console.warn('MediaStore load skipped:', err);
+                    return null;
+                }
+            }
+        };
+
+        /**
+         * =========================================================
+         * GENERATIVE IMPRESSIONIST CANVAS ARTWORK FOR CARDS
+         * =========================================================
+         */
+        function drawArtwork(canvas, style) {
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const rect = canvas.getBoundingClientRect();
+            const w = Math.max(rect.width || 420, 260);
+            const h = Math.max(rect.height || 480, 220);
+
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const palettes = {
+                starry: ['#0d1b38', '#1b3b6f', '#326799', '#e8b949', '#f6df8f', '#12264a'],
+                amber: ['#2c1608', '#6b2e0e', '#b55218', '#e8932c', '#ffd166', '#421d09'],
+                botanical: ['#0f2622', '#1d4d42', '#357a67', '#86c5a3', '#e9d8a6', '#163832'],
+                cerulean: ['#101f33', '#1e4268', '#3c78a8', '#7fb3d5', '#f2c97d', '#152b45']
+            };
+
+            const pal = palettes[style] || palettes.starry;
+
+            const bg = ctx.createLinearGradient(0, 0, w, h);
+            bg.addColorStop(0, pal[0]);
+            bg.addColorStop(0.5, pal[1]);
+            bg.addColorStop(1, pal[5]);
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, w, h);
+
+            let seed = style.split('').reduce((acc, ch) => acc + ch.charCodeAt(0) * 17, 1337);
+            const rand = () => {
+                seed = (seed * 16807) % 2147483647;
+                return (seed - 1) / 2147483646;
+            };
+
+            for (let i = 0; i < 4; i++) {
+                const cx = w * (0.2 + rand() * 0.6);
+                const cy = h * (0.16 + rand() * 0.36);
+                const r = Math.min(w, h) * (0.18 + rand() * 0.22);
+                const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
+                grad.addColorStop(0, pal[4] + 'cc');
+                grad.addColorStop(0.4, pal[3] + '66');
+                grad.addColorStop(1, pal[1] + '00');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            for (let i = 0; i < 110; i++) {
+                const x = rand() * w;
+                const y = rand() * h * 0.78;
+                const len = 24 + rand() * 68;
+                const angle = Math.sin(x * 0.012 + y * 0.008) * 0.9 + (rand() - 0.5) * 0.4;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle);
+                ctx.fillStyle = pal[Math.floor(rand() * pal.length)];
+                ctx.globalAlpha = 0.22 + rand() * 0.38;
+                ctx.beginPath();
+                ctx.roundRect(-len / 2, -4, len, 6 + rand() * 8, 5);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            ctx.globalAlpha = 0.5;
+            ctx.fillStyle = pal[0];
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            ctx.lineTo(0, h * 0.66);
+            ctx.quadraticCurveTo(w * 0.28, h * 0.54, w * 0.54, h * 0.64);
+            ctx.quadraticCurveTo(w * 0.8, h * 0.72, w, h * 0.58);
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+
+        /**
+         * =========================================================
+         * MAIN APPLICATION BOOTSTRAP
+         * =========================================================
+         */
+        window.onload = function () {
+            /* ---------------------------------------------------------
+               0. TOAST HELPER
+               --------------------------------------------------------- */
+            const toastPill = document.getElementById('toast-pill');
+            const toastMessage = document.getElementById('toast-message');
+            let toastTimer = null;
+
+            function showToast(msg) {
+                if (!toastPill || !toastMessage) return;
+                toastMessage.textContent = msg;
+                toastPill.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastPill.classList.remove('show');
+                }, 2600);
+            }
+
+            /* ---------------------------------------------------------
+               1. CENTERED MUTED CAT VIDEO INTRO (2.8s)
+               --------------------------------------------------------- */
+            const introCurtain = document.getElementById('intro-curtain');
+            const introVideo = document.getElementById('intro-video');
+            const videoFallbackWrap = document.getElementById('video-fallback-wrap');
+            const loadCatBtn = document.getElementById('load-cat-btn');
+            const continueNoVideoBtn = document.getElementById('continue-no-video-btn');
+            const localCatInput = document.getElementById('local-cat-input');
+            const skipIntroBtn = document.getElementById('skip-intro-btn');
+            const introProgressFill = document.getElementById('intro-progress-fill');
+
+            const HOSTED_VIDEO_CANDIDATES = [
+                './video_1.mp4',
+                './cat.mp4',
+                './e1d8f53590f609ebea5f377727d293d9_720w.mp4'
+            ];
+
+            let introTimer = null;
+            let safetyTimer = null;
+            let currentVideoObjectUrl = null;
+            let cachedHostedVideoUrl = null;
+
+            function dismissIntro() {
+                clearTimeout(introTimer);
+                clearTimeout(safetyTimer);
+                if (introVideo) {
+                    introVideo.onplaying = null;
+                    introVideo.onerror = null;
+                    try { introVideo.pause(); } catch (_) {}
+                }
+                if (introCurtain) introCurtain.classList.add('is-dismissed');
+                document.body.classList.add('stage-ready');
+            }
+
+            function startIntroPlayback(srcUrl) {
+                if (!introVideo || !introCurtain) return;
+                clearTimeout(introTimer);
+                clearTimeout(safetyTimer);
+
+                videoFallbackWrap.classList.add('hidden');
+                videoFallbackWrap.classList.remove('flex');
+                introVideo.classList.remove('hidden');
+
+                introVideo.muted = true;
+                introVideo.loop = true;
+                introVideo.playsInline = true;
+
+                let timerStarted = false;
+                const beginCountdown = () => {
+                    if (timerStarted) return;
+                    timerStarted = true;
+                    clearTimeout(safetyTimer);
+                    introProgressFill.classList.remove('running');
+                    void introProgressFill.offsetWidth;
+                    introProgressFill.classList.add('running');
+                    introTimer = setTimeout(dismissIntro, 2800);
+                };
+
+                introVideo.onplaying = beginCountdown;
+                introVideo.onerror = () => dismissIntro();
+
+                if (introVideo.src !== new URL(srcUrl, window.location.href).href) {
+                    introVideo.src = srcUrl;
+                }
+                introVideo.currentTime = 0;
+
+                safetyTimer = setTimeout(beginCountdown, 900);
+                introVideo.play().then(beginCountdown).catch(() => {
+                    beginCountdown();
+                });
+            }
+
+            function showVideoPrompt() {
+                clearTimeout(introTimer);
+                clearTimeout(safetyTimer);
+                introProgressFill.classList.remove('running');
+                introVideo.classList.add('hidden');
+                videoFallbackWrap.classList.remove('hidden');
+                videoFallbackWrap.classList.add('flex');
+            }
+
+            async function findHostedVideo() {
+                if (cachedHostedVideoUrl) return cachedHostedVideoUrl;
+                for (const candidate of HOSTED_VIDEO_CANDIDATES) {
+                    try {
+                        const res = await fetch(candidate, { method: 'HEAD' });
+                        if (res.ok) {
+                            cachedHostedVideoUrl = candidate;
+                            return candidate;
+                        }
+                    } catch (_) {}
+                }
+                return null;
+            }
+
+            async function runIntroSequence(isManualReplay = false) {
+                introCurtain.classList.remove('is-dismissed');
+                document.body.classList.remove('stage-ready');
+
+                // 1) Check hosted video file first (permanent on GitHub Pages)
+                const hostedUrl = await findHostedVideo();
+                if (hostedUrl) {
+                    startIntroPlayback(hostedUrl);
+                    return;
+                }
+
+                // 2) Check locally saved video in IndexedDB (for preview session)
+                const savedVideoBlob = await MediaStore.load('catVideoBlob');
+                if (savedVideoBlob instanceof Blob) {
+                    if (currentVideoObjectUrl) URL.revokeObjectURL(currentVideoObjectUrl);
+                    currentVideoObjectUrl = URL.createObjectURL(savedVideoBlob);
+                    startIntroPlayback(currentVideoObjectUrl);
+                    return;
+                }
+
+                // 3) Sandboxed preview with no hosted file yet
+                if (isManualReplay) {
+                    showVideoPrompt();
+                } else {
+                    dismissIntro();
+                }
+            }
+
+            loadCatBtn.addEventListener('click', () => localCatInput.click());
+            continueNoVideoBtn.addEventListener('click', dismissIntro);
+            skipIntroBtn.addEventListener('click', dismissIntro);
+
+            localCatInput.addEventListener('change', async (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                await MediaStore.save('catVideoBlob', file);
+                if (currentVideoObjectUrl) URL.revokeObjectURL(currentVideoObjectUrl);
+                currentVideoObjectUrl = URL.createObjectURL(file);
+                showToast('Cat video loaded');
+                startIntroPlayback(currentVideoObjectUrl);
+                localCatInput.value = '';
+            });
+
+            runIntroSequence(false);
+
+            /* ---------------------------------------------------------
+               2. 3D FANNED CAROUSEL
+               --------------------------------------------------------- */
+            const carouselTrack = document.getElementById('carousel-track');
+            const carouselDots = document.getElementById('carousel-dots');
+            let activeIndex = 0;
+            const cardEls = [];
+            const dotEls = [];
+
+            function buildCarousel() {
+                carouselTrack.innerHTML = '';
+                carouselDots.innerHTML = '';
+                cardEls.length = 0;
+                dotEls.length = 0;
+
+                PROJECTS.forEach((proj, idx) => {
+                    const card = document.createElement('article');
+                    card.className = 'project-card';
+                    card.innerHTML = `
+                        <div class="card-artwork">
+                            <canvas></canvas>
+                        </div>
+
+                        <div class="card-top-controls">
+                            <button type="button" title="Previous Project" class="card-prev-btn vision-btn w-8 h-8 rounded-full flex items-center justify-center text-white">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </button>
+
+                            <button type="button" class="card-expand-btn vision-btn px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-medium text-white">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+                                </svg>
+                                <span>Expand</span>
+                            </button>
+
+                            <button type="button" title="Next Project" class="card-next-btn vision-btn w-8 h-8 rounded-full flex items-center justify-center text-white">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="card-glass-footer">
+                            <div>
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <h3 class="text-lg sm:text-xl font-semibold text-white tracking-tight truncate">${proj.title}</h3>
+                                    <span class="text-[11px] text-white/65 shrink-0">${proj.date}</span>
+                                </div>
+                                <p class="text-xs sm:text-[13px] text-white/85 leading-snug mt-1.5 line-clamp-2">${proj.quote}</p>
+                            </div>
+                            <div class="mt-2.5 pt-2 border-t border-white/12 text-[10.5px] text-white/65 flex items-center justify-between gap-2">
+                                <span class="truncate">${proj.subtitle}</span>
+                                <span class="shrink-0 text-white/80 font-medium">${proj.category}</span>
+                            </div>
+                        </div>
+                    `;
+
+                    // Click side card to focus it
+                    card.addEventListener('click', (e) => {
+                        if (e.target.closest('button')) return;
+                        if (idx !== activeIndex) {
+                            activeIndex = idx;
+                            updateCarousel();
+                        }
+                    });
+
+                    card.querySelector('.card-prev-btn').addEventListener('click', () => stepCarousel(-1));
+                    card.querySelector('.card-next-btn').addEventListener('click', () => stepCarousel(1));
+                    card.querySelector('.card-expand-btn').addEventListener('click', () => openExpandModal(proj));
+
+                    carouselTrack.appendChild(card);
+                    cardEls.push(card);
+
+                    // Draw generative canvas art
+                    drawArtwork(card.querySelector('canvas'), proj.artStyle);
+
+                    // Pagination dot
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.title = proj.title;
+                    dot.className = 'h-1.5 rounded-full transition-all duration-300 cursor-pointer bg-white/30 w-1.5 hover:bg-white/60';
+                    dot.addEventListener('click', () => {
+                        activeIndex = idx;
+                        updateCarousel();
+                    });
+                    carouselDots.appendChild(dot);
+                    dotEls.push(dot);
+                });
+
+                updateCarousel();
+            }
+
+            function updateCarousel() {
+                const total = PROJECTS.length;
+                const isCompact = window.innerWidth < 640;
+
+                cardEls.forEach((card, idx) => {
+                    let offset = idx - activeIndex;
+                    if (offset > total / 2) offset -= total;
+                    if (offset < -total / 2) offset += total;
+
+                    const abs = Math.abs(offset);
+                    const isCenter = offset === 0;
+                    card.classList.toggle('is-center', isCenter);
+
+                    const spreadX = isCompact ? 115 : 185;
+                    const tx = offset * spreadX;
+                    const tz = -abs * 140;
+                    const ry = offset * -16;
+                    const scale = isCenter ? 1 : Math.max(0.76, 1 - abs * 0.12);
+                    const opacity = abs > 2 ? 0 : (isCenter ? 1 : Math.max(0.55, 1 - abs * 0.2));
+
+                    card.style.transform = `translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg) scale(${scale})`;
+                    card.style.opacity = opacity;
+                    card.style.zIndex = 20 - abs;
+                    card.style.filter = isCenter ? 'brightness(1)' : `brightness(${Math.max(0.68, 1 - abs * 0.16)})`;
+                    card.style.pointerEvents = abs > 2 ? 'none' : 'auto';
+                });
+
+                dotEls.forEach((dot, idx) => {
+                    if (idx === activeIndex) {
+                        dot.className = 'h-1.5 rounded-full transition-all duration-300 cursor-pointer bg-white w-7';
+                    } else {
+                        dot.className = 'h-1.5 rounded-full transition-all duration-300 cursor-pointer bg-white/30 w-1.5 hover:bg-white/60';
+                    }
+                });
+            }
+
+            function stepCarousel(delta) {
+                activeIndex = (activeIndex + delta + PROJECTS.length) % PROJECTS.length;
+                updateCarousel();
+            }
+
+            buildCarousel();
+
+            // Redraw canvases cleanly on resize
+            let resizeTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    cardEls.forEach((card, i) => {
+                        drawArtwork(card.querySelector('canvas'), PROJECTS[i].artStyle);
+                    });
+                    updateCarousel();
+                }, 120);
+            });
+
+            /* ---------------------------------------------------------
+               3. MODALS: EXPAND, RESUME & ALL PROJECTS DIRECTORY
+               --------------------------------------------------------- */
+            const expandModal = document.getElementById('expand-modal');
+            const expandCanvas = document.getElementById('expand-modal-canvas');
+            const expandDate = document.getElementById('expand-date');
+            const expandTitle = document.getElementById('expand-title');
+            const expandQuote = document.getElementById('expand-quote');
+            const expandHighlights = document.getElementById('expand-highlights');
+            const expandStack = document.getElementById('expand-stack');
+            const expandRole = document.getElementById('expand-role');
+
+            const resumeModal = document.getElementById('resume-modal');
+            const projectsModal = document.getElementById('projects-modal');
+            const projectsGrid = document.getElementById('projects-directory-grid');
+            const filterBtns = document.querySelectorAll('.proj-filter-btn');
+
+            function openExpandModal(proj) {
+                expandDate.textContent = proj.date;
+                expandTitle.textContent = `${proj.title} — ${proj.subtitle}`;
+                expandQuote.textContent = proj.quote;
+                expandStack.textContent = proj.stack;
+                expandRole.textContent = proj.role;
+
+                expandHighlights.innerHTML = '';
+                proj.highlights.forEach((item) => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    expandHighlights.appendChild(li);
+                });
+
+                expandModal.classList.add('open');
+                requestAnimationFrame(() => drawArtwork(expandCanvas, proj.artStyle));
+            }
+
+            function renderProjectsDirectory(filter = 'All') {
+                projectsGrid.innerHTML = '';
+                const list = filter === 'All'
+                    ? PROJECTS
+                    : PROJECTS.filter((p) => p.category === filter);
+
+                list.forEach((proj) => {
+                    const realIdx = PROJECTS.findIndex((p) => p.id === proj.id);
+                    const tile = document.createElement('div');
+                    tile.className = 'rounded-2xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 hover:border-white/28 p-4 flex flex-col justify-between gap-3 transition-all cursor-pointer';
+
+                    tile.innerHTML = `
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10.5px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/12 text-white/85">${proj.number} • ${proj.category}</span>
+                                <span class="text-[11px] text-white/55">${proj.date}</span>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-semibold text-white">${proj.title}</h3>
+                                <p class="text-xs text-white/70">${proj.subtitle}</p>
+                            </div>
+                            <p class="text-xs text-white/75 leading-relaxed">${proj.highlights[0]}</p>
+                        </div>
+                        <div class="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-white/60 truncate">${proj.stack}</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" class="dir-focus-btn vision-btn px-2.5 py-1 rounded-full text-[11px] text-white/90">Focus</button>
+                                <button type="button" class="dir-open-btn px-2.5 py-1 rounded-full bg-white text-stone-900 font-semibold text-[11px] hover:bg-white/90 transition-colors cursor-pointer">Details</button>
+                            </div>
+                        </div>
+                    `;
+
+                    tile.querySelector('.dir-focus-btn').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        activeIndex = realIdx;
+                        updateCarousel();
+                        projectsModal.classList.remove('open');
+                    });
+
+                    tile.querySelector('.dir-open-btn').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        projectsModal.classList.remove('open');
+                        openExpandModal(proj);
+                    });
+
+                    tile.addEventListener('click', () => {
+                        activeIndex = realIdx;
+                        updateCarousel();
+                        projectsModal.classList.remove('open');
+                        openExpandModal(proj);
+                    });
+
+                    projectsGrid.appendChild(tile);
+                });
+            }
+
+            renderProjectsDirectory('All');
+
+            filterBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach((b) => b.classList.remove('is-active'));
+                    btn.classList.add('is-active');
+                    renderProjectsDirectory(btn.dataset.filter || 'All');
+                });
+            });
+
+            // Close modal buttons & backdrop clicks
+            document.getElementById('close-expand-modal').addEventListener('click', () => expandModal.classList.remove('open'));
+            document.getElementById('close-resume-modal').addEventListener('click', () => resumeModal.classList.remove('open'));
+            document.getElementById('close-projects-modal').addEventListener('click', () => projectsModal.classList.remove('open'));
+
+            [expandModal, resumeModal, projectsModal].forEach((modal) => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) modal.classList.remove('open');
+                });
+            });
+
+            document.getElementById('expand-open-all-btn').addEventListener('click', () => {
+                expandModal.classList.remove('open');
+                projectsModal.classList.add('open');
+            });
+
+            document.getElementById('resume-to-projects-btn').addEventListener('click', () => {
+                resumeModal.classList.remove('open');
+                projectsModal.classList.add('open');
+            });
+
+            /* ---------------------------------------------------------
+               4. LEFT VERTICAL GLASS TOOLBAR
+               --------------------------------------------------------- */
+            const toolSpotlight = document.getElementById('tool-spotlight');
+            const toolResume = document.getElementById('tool-resume');
+            const toolProjectsFile = document.getElementById('tool-projects-file');
+            const toolReplay = document.getElementById('tool-replay');
+
+            toolSpotlight.addEventListener('click', () => {
+                const dimmed = document.body.classList.toggle('room-dimmed');
+                toolSpotlight.classList.toggle('is-active', dimmed);
+                showToast(dimmed ? 'Spotlight mode on' : 'Gallery lights restored');
+            });
+
+            toolResume.addEventListener('click', () => {
+                resumeModal.classList.add('open');
+            });
+
+            toolProjectsFile.addEventListener('click', () => {
+                projectsModal.classList.add('open');
+            });
+
+            toolReplay.addEventListener('click', () => {
+                runIntroSequence(true);
+            });
+
+            /* ---------------------------------------------------------
+               5. DEDICATED UPLOADED-SONG AUDIO PLAYER (LOOPING)
+               --------------------------------------------------------- */
+            const localMp3Input = document.getElementById('local-mp3-input');
+            const audioRestartBtn = document.getElementById('audio-restart-btn');
+            const audioArtBtn = document.getElementById('audio-art-btn');
+            const audioArtEq = document.getElementById('audio-art-eq');
+            const audioTrackTitle = document.getElementById('audio-track-title');
+            const audioTrackSubtitle = document.getElementById('audio-track-subtitle');
+            const audioProgressBar = document.getElementById('audio-progress-bar');
+            const audioProgressFill = document.getElementById('audio-progress-fill');
+            const audioTimeDisplay = document.getElementById('audio-time-display');
+            const audioPlayBtn = document.getElementById('audio-play-btn');
+            const audioIconPlay = document.getElementById('audio-icon-play');
+            const audioIconPause = document.getElementById('audio-icon-pause');
+            const audioMuteBtn = document.getElementById('audio-mute-btn');
+            const audioVolOn = document.getElementById('audio-vol-on');
+            const audioVolOff = document.getElementById('audio-vol-off');
+            const audioUploadBtn = document.getElementById('audio-upload-btn');
+
+            const audioPlayer = new Audio();
+            audioPlayer.loop = true;
+            audioPlayer.preload = 'metadata';
+
+            let hasLoadedAudio = false;
+            let currentAudioObjectUrl = null;
+
+            function formatTime(sec) {
+                if (!Number.isFinite(sec) || sec < 0) return '0:00';
+                const m = Math.floor(sec / 60);
+                const s = Math.floor(sec % 60);
+                return `${m}:${s < 10 ? '0' : ''}${s}`;
+            }
+
+            function syncAudioUi() {
+                const playing = !audioPlayer.paused && !audioPlayer.ended;
+                audioIconPlay.classList.toggle('hidden', playing);
+                audioIconPause.classList.toggle('hidden', !playing);
+                audioArtEq.classList.toggle('eq-paused', !playing);
+                audioArtEq.style.opacity = playing ? '1' : '0';
+
+                audioVolOn.classList.toggle('hidden', audioPlayer.muted);
+                audioVolOff.classList.toggle('hidden', !audioPlayer.muted);
+            }
+
+            function applyAudioSource(url, title, subtitle) {
+                audioPlayer.src = url;
+                hasLoadedAudio = true;
+                audioTrackTitle.textContent = title;
+                audioTrackSubtitle.textContent = subtitle;
+                audioProgressFill.style.width = '0%';
+                audioTimeDisplay.textContent = '0:00 / 0:00';
+                syncAudioUi();
+            }
+
+            async function initAudioPlayer() {
+                // 1) Check hosted ./song.mp3 first (GitHub Pages)
+                try {
+                    const res = await fetch('./song.mp3', { method: 'HEAD' });
+                    if (res.ok) {
+                        applyAudioSource('./song.mp3', 'RADE RAPATE (Instrumental)', 'Yung DSA • Prod. By Dash');
+                        return;
+                    }
+                } catch (_) {}
+
+                // 2) Check IndexedDB for locally saved uploaded song
+                const savedSong = await MediaStore.load('customSongData');
+                if (savedSong && savedSong.blob instanceof Blob) {
+                    if (currentAudioObjectUrl) URL.revokeObjectURL(currentAudioObjectUrl);
+                    currentAudioObjectUrl = URL.createObjectURL(savedSong.blob);
+                    const cleanName = (savedSong.name || 'Uploaded Track').replace(/\.[^/.]+$/, '');
+                    applyAudioSource(currentAudioObjectUrl, cleanName, 'Saved track • Tap play');
+                    return;
+                }
+
+                // Default prompt state until user uploads
+                audioTrackTitle.textContent = 'RADE RAPATE (Instrumental)';
+                audioTrackSubtitle.textContent = 'Tap Song to upload your .mp3 once';
+            }
+
+            function toggleAudioPlay() {
+                if (!hasLoadedAudio) {
+                    localMp3Input.click();
+                    return;
+                }
+                if (audioPlayer.paused) {
+                    audioPlayer.play().then(syncAudioUi).catch(() => {
+                        showToast('Tap Play again to start audio');
+                    });
+                } else {
+                    audioPlayer.pause();
+                    syncAudioUi();
+                }
+            }
+
+            audioPlayBtn.addEventListener('click', toggleAudioPlay);
+            audioArtBtn.addEventListener('click', toggleAudioPlay);
+
+            audioRestartBtn.addEventListener('click', () => {
+                if (!hasLoadedAudio) {
+                    localMp3Input.click();
+                    return;
+                }
+                audioPlayer.currentTime = 0;
+                audioPlayer.play().then(syncAudioUi).catch(() => {});
+            });
+
+            audioMuteBtn.addEventListener('click', () => {
+                audioPlayer.muted = !audioPlayer.muted;
+                syncAudioUi();
+            });
+
+            audioUploadBtn.addEventListener('click', () => localMp3Input.click());
+
+            localMp3Input.addEventListener('change', async (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+
+                await MediaStore.save('customSongData', { blob: file, name: file.name });
+                if (currentAudioObjectUrl) URL.revokeObjectURL(currentAudioObjectUrl);
+                currentAudioObjectUrl = URL.createObjectURL(file);
+
+                const cleanName = file.name.replace(/\.[^/.]+$/, '');
+                applyAudioSource(currentAudioObjectUrl, cleanName, 'Playing your uploaded track');
+                audioPlayer.play().then(syncAudioUi).catch(() => {});
+                showToast(`Loaded: ${cleanName}`);
+                localMp3Input.value = '';
+            });
+
+            audioPlayer.addEventListener('timeupdate', () => {
+                const cur = audioPlayer.currentTime || 0;
+                const dur = audioPlayer.duration || 0;
+                const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+                audioProgressFill.style.width = `${pct}%`;
+                audioTimeDisplay.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+            });
+
+            audioPlayer.addEventListener('play', syncAudioUi);
+            audioPlayer.addEventListener('pause', syncAudioUi);
+
+            audioProgressBar.addEventListener('click', (e) => {
+                if (!hasLoadedAudio || !Number.isFinite(audioPlayer.duration)) return;
+                const rect = audioProgressBar.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                audioPlayer.currentTime = ratio * audioPlayer.duration;
+            });
+
+            initAudioPlayer();
+
+            /* ---------------------------------------------------------
+               6. KEYBOARD, SWIPE, WHEEL & MOUSE PARALLAX
+               --------------------------------------------------------- */
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    expandModal.classList.remove('open');
+                    resumeModal.classList.remove('open');
+                    projectsModal.classList.remove('open');
+                    return;
+                }
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                if (e.key === 'ArrowRight') stepCarousel(1);
+                if (e.key === 'ArrowLeft') stepCarousel(-1);
+            });
+
+            // Touch swipe on carousel
+            let touchStartX = 0;
+            carouselTrack.addEventListener('touchstart', (e) => {
+                touchStartX = e.touches[0].clientX;
+            }, { passive: true });
+
+            carouselTrack.addEventListener('touchend', (e) => {
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                if (Math.abs(dx) > 42) {
+                    stepCarousel(dx < 0 ? 1 : -1);
+                }
+            }, { passive: true });
+
+            // Mouse wheel horizontal/vertical step with throttle
+            let wheelLock = false;
+            window.addEventListener('wheel', (e) => {
+                if (expandModal.classList.contains('open') ||
+                    resumeModal.classList.contains('open') ||
+                    projectsModal.classList.contains('open')) return;
+                if (wheelLock) return;
+                const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+                if (Math.abs(delta) > 25) {
+                    wheelLock = true;
+                    stepCarousel(delta > 0 ? 1 : -1);
+                    setTimeout(() => { wheelLock = false; }, 380);
+                }
+            }, { passive: true });
+
+            // Subtle spatial gallery parallax on pointer move
+            const galleryBackdrop = document.getElementById('gallery-backdrop');
+            window.addEventListener('mousemove', (e) => {
+                if (!galleryBackdrop) return;
+                const nx = (e.clientX / window.innerWidth - 0.5) * -18;
+                const ny = (e.clientY / window.innerHeight - 0.5) * -12;
+                galleryBackdrop.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+            });
+        };
+    </script>
+</body>
+</html>
